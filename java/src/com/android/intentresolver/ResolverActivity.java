@@ -387,7 +387,7 @@ public class ResolverActivity extends Hilt_ResolverActivity implements
                     .hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN);
 
             if (isVoiceInteraction() || !hasTouchScreen) {
-                rdl.setCollapsed(false);
+                rdl.expand(false);
             }
 
             rdl.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -1033,7 +1033,7 @@ public class ResolverActivity extends Hilt_ResolverActivity implements
                                 TAB_TAG_WORK,
                                 workAdapter)),
                 createEmptyStateProvider(workProfileUserHandle),
-                /* Supplier<Boolean> (QuietMode enabled) == !(available) */
+                /* BooleanSupplier (QuietMode enabled) == !(available) */
                 () -> !(mProfiles.getWorkProfilePresent()
                         && mProfileAvailability.isAvailable(
                         requireNonNull(mProfiles.getWorkProfile()))),

@@ -159,7 +159,7 @@ class PayloadToggleCursorResolverTest {
         val fakeContentProvider =
             mock<ContentInterface> {
                 on { query(eq(cursorUri), any(), any(), any()) } doThrow
-                        RuntimeException("This content provider should not be called")
+                    RuntimeException("This content provider should not be called")
             }
         val testSubject =
             PayloadToggleCursorResolver(

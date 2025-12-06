@@ -27,10 +27,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.os.UserHandle
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
-import com.android.intentresolver.Flags.FLAG_USE_RESOLVE_INFO_USER_HANDLE
 import com.android.intentresolver.ResolverDataProvider.createResolveInfo
 import com.android.intentresolver.chooser.DisplayResolveInfo
 import com.android.intentresolver.chooser.SelectableTargetInfo
@@ -74,7 +71,7 @@ class CachingTargetDataLoaderTest {
                 on { getOrLoadDirectShareIcon(eq(callerTarget), eq(userHandle), any()) } doReturn
                     null
             }
-        val testSubject = CachingTargetDataLoader(context, targetDataLoader)
+        val testSubject = CachingTargetDataLoader(targetDataLoader)
         val callback = Consumer<Drawable> {}
 
         testSubject.getOrLoadDirectShareIcon(callerTarget, userHandle, callback)
@@ -115,7 +112,7 @@ class CachingTargetDataLoaderTest {
             }
             .whenever(targetDataLoader)
             .getOrLoadDirectShareIcon(eq(targetInfo), eq(userHandle), any())
-        val testSubject = CachingTargetDataLoader(context, targetDataLoader)
+        val testSubject = CachingTargetDataLoader(targetDataLoader)
         val callback = Consumer<Drawable> {}
 
         testSubject.getOrLoadDirectShareIcon(targetInfo, userHandle, callback)
@@ -169,7 +166,7 @@ class CachingTargetDataLoaderTest {
             }
             .whenever(targetDataLoader)
             .getOrLoadAppTargetIcon(any(), eq(userHandle), any())
-        val testSubject = CachingTargetDataLoader(context, targetDataLoader)
+        val testSubject = CachingTargetDataLoader(targetDataLoader)
         val callback = Consumer<Drawable> {}
 
         testSubject.getOrLoadAppTargetIcon(colorTargetInfo, userHandle, callback)
@@ -191,7 +188,6 @@ class CachingTargetDataLoaderTest {
     }
 
     @Test
-    @EnableFlags(FLAG_USE_RESOLVE_INFO_USER_HANDLE)
     fun testResolveInfoUserHandleIsUsed() {
         val context =
             mock<Context> {
@@ -217,50 +213,13 @@ class CachingTargetDataLoaderTest {
             }
             .whenever(targetDataLoader)
             .getOrLoadAppTargetIcon(any(), any(), any())
-        val testSubject = CachingTargetDataLoader(context, targetDataLoader)
+        val testSubject = CachingTargetDataLoader(targetDataLoader)
         val callback = Consumer<Drawable> {}
 
         testSubject.getOrLoadAppTargetIcon(targetInfo, otherUserHandle, callback)
 
         verify(targetDataLoader) {
             1 * { getOrLoadAppTargetIcon(eq(targetInfo), eq(resolveInfoUserHandle), any()) }
-        }
-    }
-
-    @Test
-    @DisableFlags(FLAG_USE_RESOLVE_INFO_USER_HANDLE)
-    fun testResolveInfoUserHandleIsIgnored() {
-        val context =
-            mock<Context> {
-                on { userId } doReturn 1
-                on { packageName } doReturn "package"
-            }
-        val resolveInfoUserHandle = UserHandle.of(0)
-        val otherUserHandle = UserHandle.of(10)
-        val targetInfo =
-            DisplayResolveInfo.newDisplayResolveInfo(
-                Intent(),
-                createResolveInfo(2, userHandle.identifier).apply {
-                    userHandle = resolveInfoUserHandle
-                },
-                Intent(),
-            ) as DisplayResolveInfo
-
-        val targetDataLoader = mock<TargetDataLoader>()
-        doAnswer {
-                val callback = it.arguments[2] as Consumer<Drawable>
-                callback.accept(BitmapDrawable(createBitmap()))
-                null
-            }
-            .whenever(targetDataLoader)
-            .getOrLoadAppTargetIcon(any(), any(), any())
-        val testSubject = CachingTargetDataLoader(context, targetDataLoader)
-        val callback = Consumer<Drawable> {}
-
-        testSubject.getOrLoadAppTargetIcon(targetInfo, otherUserHandle, callback)
-
-        verify(targetDataLoader) {
-            1 * { getOrLoadAppTargetIcon(eq(targetInfo), eq(otherUserHandle), any()) }
         }
     }
 }
